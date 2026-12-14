@@ -5,6 +5,7 @@
     .sectionHeading {
         @include section-title;
     }
+    .castRowWrap { position: relative; }
     .listItems {
         display: flex;
         align-items: flex-start;

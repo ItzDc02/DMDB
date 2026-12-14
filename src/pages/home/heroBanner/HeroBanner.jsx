@@ -24,7 +24,7 @@ const HeroBanner = () => {
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
-  const { data, loading, error } = useFetch("/movie/upcoming");
+  const { data, loading, error, refetch } = useFetch("/movie/upcoming");
   const { results: suggestions } = useSearchSuggestions(query);
 
   const pickedRef = useRef(false);
@@ -113,7 +113,7 @@ const HeroBanner = () => {
   };
 
   return (
-    <div className="heroBanner">
+    <div className={`heroBanner ${!featured && !loading ? "heroCompact" : ""}`}>
       {/* The backdrop container always renders (over the #262626
           fallback colour), so the hero never reads as a black screen
           while the data loads. The photo itself is a plain eager
@@ -157,22 +157,28 @@ const HeroBanner = () => {
                 <Genres data={featured.genre_ids?.slice(0, 3)} />
               </div>
               {featured.overview && (
-                <p className="overview">{featured.overview}</p>
+                <p className="overview">
+                  {featured.overview.length > 220
+                    ? `${featured.overview
+                        .slice(0, 220)
+                        .replace(/\s+\S*$/, "")}…`
+                    : featured.overview}
+                </p>
               )}
               <div className="actions">
-                {trailerKey && (
-                  <button
-                    type="button"
-                    className="trailerBtn"
-                    onClick={() => {
-                      setVideoId(trailerKey);
-                      setShowTrailer(true);
-                    }}
-                  >
-                    <BsPlayFill />
-                    Watch Trailer
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="trailerBtn"
+                  disabled={!trailerKey}
+                  title={trailerKey ? undefined : "Trailer unavailable"}
+                  onClick={() => {
+                    setVideoId(trailerKey);
+                    setShowTrailer(true);
+                  }}
+                >
+                  <BsPlayFill />
+                  Watch Trailer
+                </button>
                 <button
                   type="button"
                   className="detailsBtn"
@@ -200,7 +206,7 @@ const HeroBanner = () => {
             <>
               <span className="title">Welcome</span>
               <span className="subTitle">
-                What Are We Watching Today?! Lets Explore!!
+                What Are We Watching Today?! Let's Explore!!
               </span>
             </>
           )}
@@ -228,7 +234,7 @@ const HeroBanner = () => {
               />
             )}
           </div>
-          {!loading && error && <ErrorMessage />}
+          {!loading && error && <ErrorMessage onRetry={refetch} />}
         </div>
       </ContentWrapper>
       <VideoPopup

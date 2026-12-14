@@ -64,6 +64,8 @@ const Header = () => {
   }, [mobileMenu]);
   useEffect(() => {
     showSearchRef.current = showSearch;
+    document.body.classList.toggle("dmdb-search-open", showSearch);
+    return () => document.body.classList.remove("dmdb-search-open");
   }, [showSearch]);
 
   const openSearch = useCallback(() => {
@@ -168,7 +170,9 @@ const Header = () => {
         <div className="mobileMenuItems">
           <button
             type="button"
-            className="mobileSearchPill"
+            className={`mobileSearchPill ${
+              location.pathname === "/" && show === "top" ? "pillHidden" : ""
+            }`}
             onClick={openSearch}
             aria-label="Search movies and TV shows"
           >

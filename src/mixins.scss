@@ -94,6 +94,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1.5;
+    background-color: #232323;
     background-size: cover;
     background-position: center;
     margin-bottom: 12px;
@@ -137,7 +138,8 @@
         right: 0;
         bottom: 0;
         z-index: 1;
-        padding: 48px 12px 12px;
+        padding: 36px 12px 12px;
+        max-height: calc(4 * 18px + 48px);
         border-radius: 0 0 var(--radius) var(--radius);
         background: linear-gradient(
             180deg,

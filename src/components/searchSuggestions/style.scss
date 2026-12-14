@@ -9,7 +9,8 @@
     background: var(--black2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    overflow: hidden;
+    overflow-y: auto;
+    max-height: min(420px, 60svh);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     animation: suggestionsIn 0.15s ease forwards;
     .suggestionItem {

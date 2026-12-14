@@ -12,6 +12,7 @@ export const fetchDataFromApi = async (url, params) => {
         const { data } = await axios.get(BASE_URL + url, {
             headers,
             params,
+            timeout: 10000,
         });
         return data;
     } catch (err) {

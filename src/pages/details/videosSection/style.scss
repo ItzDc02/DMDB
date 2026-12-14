@@ -5,6 +5,7 @@
     .sectionHeading {
         @include section-title;
     }
+    .videosRowWrap { position: relative; }
     .videos {
         display: flex;
         align-items: flex-start;

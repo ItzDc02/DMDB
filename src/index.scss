@@ -100,3 +100,7 @@ button {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+body.dmdb-search-open {
+  padding-top: 56px;
+}

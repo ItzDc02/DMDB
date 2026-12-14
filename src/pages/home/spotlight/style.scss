@@ -5,6 +5,7 @@
     .carouselTitle {
         @include section-title;
     }
+    .spotlightRowWrap { position: relative; }
     .spotlightItems {
         display: flex;
         align-items: flex-start;

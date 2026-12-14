@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import dayjs from "dayjs";
@@ -15,17 +15,23 @@ import WatchlistButton from "../../../components/watchlistButton/WatchlistButton
 import PosterFallback from "../../../assets/no-poster.png";
 import { PlayIcon } from "../Playbtn";
 import VideoPopup from "../../../components/videoPopup/VideoPopup";
+import useDocumentTitle from "../../../utils/useDocumentTitle";
 
-const DetailsBanner = ({ video, crew }) => {
+const DetailsBanner = ({ video, crew, onLoadError }) => {
     const [show, setShow] = useState(false);
     const [videoId, setVideoId] = useState(null);
 
     const { mediaType, id } = useParams();
-    const { data, loading, error } = useFetch(`/${mediaType}/${id}`);
+    const { data, loading, error, refetch } = useFetch(`/${mediaType}/${id}`);
 
     const { url } = useSelector((state) => state.home);
 
+    useEffect(() => {
+        onLoadError?.(Boolean(error));
+    }, [error, onLoadError]);
+
     const _genres = data?.genres?.map((g) => g.id);
+    useDocumentTitle(data?.title || data?.name || null);
 
     const uniqueNames = (people) => [
         ...new Set((people || []).map((person) => person.name)),
@@ -60,7 +66,14 @@ const DetailsBanner = ({ video, crew }) => {
             {!loading ? (
                 error ? (
                     <ContentWrapper>
-                        <ErrorMessage />
+                        <ErrorMessage
+                            message={
+                                error === "not-found"
+                                    ? "We couldn't find that title. It may have been removed from TMDB."
+                                    : undefined
+                            }
+                            onRetry={error === "not-found" ? undefined : refetch}
+                        />
                     </ContentWrapper>
                 ) : (
                     <>

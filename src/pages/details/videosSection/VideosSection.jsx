@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 
 import "./style.scss";
 
@@ -6,10 +6,12 @@ import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
 import VideoPopup from "../../../components/videoPopup/VideoPopup";
 import Img from "../../../components/lazyLoadImage/Img";
 import { PlayIcon } from "../Playbtn";
+import RowArrows from "../../../components/rowArrows/RowArrows";
 
 const VideosSection = ({ data, loading }) => {
     const [show, setShow] = useState(false);
     const [videoId, setVideoId] = useState(null);
+    const rowRef = useRef(null);
 
     const loadingSkeleton = () => {
         return (
@@ -21,16 +23,29 @@ const VideosSection = ({ data, loading }) => {
         );
     };
 
-    const youtubeVideos = (data?.results || []).filter(
-        (v) => v.site === "YouTube" && v.key
-    );
+    const seenKeys = new Set();
+    const youtubeVideos = (data?.results || [])
+        .filter((v) => {
+            if (v.site !== "YouTube" || !v.key || seenKeys.has(v.key))
+                return false;
+            seenKeys.add(v.key);
+            return true;
+        })
+        .sort((a, b) => {
+            const rank = (v) =>
+                v.type === "Trailer" ? 0 : v.type === "Teaser" ? 1 : 2;
+            return rank(a) - rank(b);
+        })
+        .slice(0, 20);
     if (!loading && youtubeVideos.length === 0) return null;
     return (
         <div className="videosSection">
             <ContentWrapper>
-                <div className="sectionHeading">Official Videos</div>
+                {!loading && <div className="sectionHeading">Official Videos</div>}
                 {!loading ? (
-                    <div className="videos">
+                    <div className="videosRowWrap">
+                        <RowArrows targetRef={rowRef} />
+                        <div className="videos" ref={rowRef}>
                         {youtubeVideos.map((video) => (
                             <div
                                 key={video.id}
@@ -59,6 +74,7 @@ const VideosSection = ({ data, loading }) => {
                                 <div className="videoTitle">{video.name}</div>
                             </div>
                         ))}
+                        </div>
                     </div>
                 ) : (
                     <div className="videoSkeleton">

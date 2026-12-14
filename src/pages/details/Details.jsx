@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import "./style.scss";
 
@@ -11,6 +11,7 @@ import Recommendation from "./carousels/Recommendation";
 
 const Details = () => {
     const { mediaType, id } = useParams();
+    const [bannerError, setBannerError] = useState(false);
     const valid =
         (mediaType === "movie" || mediaType === "tv") && /^\d+$/.test(id || "");
     const { data, loading } = useFetch(
@@ -32,11 +33,15 @@ const Details = () => {
 
     return (
         <div>
-            <DetailsBanner video={trailer} crew={credits?.crew} />
-            <Cast data={credits?.cast} loading={creditsLoading} />
-            <VideosSection data={data} loading={loading} />
-            <Similar mediaType={mediaType} id={id} />
-            <Recommendation mediaType={mediaType} id={id} />
+            <DetailsBanner video={trailer} crew={credits?.crew} onLoadError={setBannerError} />
+            {!bannerError && (
+                <>
+                    <Cast data={credits?.cast} loading={creditsLoading} />
+                    <VideosSection data={data} loading={loading} />
+                    <Similar mediaType={mediaType} id={id} />
+                    <Recommendation mediaType={mediaType} id={id} />
+                </>
+            )}
         </div>
     );
 };

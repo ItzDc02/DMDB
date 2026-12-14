@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
     BsFillArrowLeftCircleFill,
     BsFillArrowRightCircleFill,
@@ -16,10 +16,32 @@ import { BsStarFill } from "react-icons/bs";
 
 import "./style.scss";
 
-const Carousel = ({ data, loading, endpoint, title, error }) => {
+const Carousel = ({ data, loading, endpoint, title, error, onRetry }) => {
     const carouselContainer = useRef();
     const { url } = useSelector((state) => state.home);
     const navigate = useNavigate();
+
+    const [canLeft, setCanLeft] = useState(false);
+    const [canRight, setCanRight] = useState(false);
+    const updateArrows = useCallback(() => {
+        const el = carouselContainer.current;
+        if (!el) return;
+        setCanLeft(el.scrollLeft > 4);
+        setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }, []);
+    useEffect(() => {
+        const el = carouselContainer.current;
+        if (!el) return undefined;
+        updateArrows();
+        el.addEventListener("scroll", updateArrows, { passive: true });
+        window.addEventListener("resize", updateArrows);
+        const timer = setTimeout(updateArrows, 500);
+        return () => {
+            el.removeEventListener("scroll", updateArrows);
+            window.removeEventListener("resize", updateArrows);
+            clearTimeout(timer);
+        };
+    }, [data, updateArrows]);
 
     const navigation = (dir) => {
         const container = carouselContainer.current;
@@ -53,15 +75,19 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
         <div className="carousel">
             <ContentWrapper>
                 {title && <div className="carouselTitle">{title}</div>}
-                <button type="button" className="carouselLeftNav arrow" aria-label="Scroll left" onClick={() => navigation("left")}>
-                    <BsFillArrowLeftCircleFill />
-                </button>
-                <button type="button" className="carouselRighttNav arrow" aria-label="Scroll right" onClick={() => navigation("right")}>
-                    <BsFillArrowRightCircleFill />
-                </button>
+                {canLeft && (
+                    <button type="button" className="carouselLeftNav arrow" aria-label="Scroll left" onClick={() => navigation("left")}>
+                        <BsFillArrowLeftCircleFill />
+                    </button>
+                )}
+                {canRight && (
+                    <button type="button" className="carouselRighttNav arrow" aria-label="Scroll right" onClick={() => navigation("right")}>
+                        <BsFillArrowRightCircleFill />
+                    </button>
+                )}
                 {!loading ? (
                     error ? (
-                        <ErrorMessage />
+                        <ErrorMessage onRetry={onRetry} />
                     ) : (
                         <div
                             className="carouselItems"

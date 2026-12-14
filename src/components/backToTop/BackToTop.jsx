@@ -5,15 +5,28 @@ import "./style.scss";
 
 const BackToTop = () => {
     const [visible, setVisible] = useState(false);
+    const [footerVisible, setFooterVisible] = useState(false);
 
     useEffect(() => {
         const onScroll = () => setVisible(window.scrollY > 600);
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
+        const footer = document.querySelector(".footer");
+        let observer;
+        if (footer && "IntersectionObserver" in window) {
+            observer = new IntersectionObserver(
+                ([entry]) => setFooterVisible(entry.isIntersecting),
+                { threshold: 0.05 }
+            );
+            observer.observe(footer);
+        }
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            observer?.disconnect();
+        };
     }, []);
 
-    if (!visible) return null;
+    if (!visible || footerVisible) return null;
 
     return (
         <button

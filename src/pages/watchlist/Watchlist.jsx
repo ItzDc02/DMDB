@@ -5,9 +5,11 @@ import "./style.scss";
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
 import MovieCard from "../../components/movieCard/MovieCard";
 import { useWatchlist } from "../../utils/watchlist";
+import useDocumentTitle from "../../utils/useDocumentTitle";
 
 const Watchlist = () => {
     const { list } = useWatchlist();
+    useDocumentTitle("My Watchlist");
 
     return (
         <div className="watchlistPage">
@@ -31,8 +33,8 @@ const Watchlist = () => {
                     </div>
                 ) : (
                     <span className="emptyState">
-                        Your watchlist is empty — tap the bookmark on any
-                        movie to save it.
+                        Your watchlist is empty — use the bookmark on any
+                        movie or show to save it.
                     </span>
                 )}
             </ContentWrapper>

@@ -9,6 +9,7 @@ import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
 import MovieCard from "../../components/movieCard/MovieCard";
 import Spinner from "../../components/spinner/Spinner";
 import ErrorMessage from "../../components/errorMessage/ErrorMessage";
+import useDocumentTitle from "../../utils/useDocumentTitle";
 
 const SearchResult = () => {
     const [data, setData] = useState(null);
@@ -16,9 +17,11 @@ const SearchResult = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
     const { query } = useParams();
+    useDocumentTitle(query ? `Search: ${query}` : "Search");
     const requestRef = useRef(0);
     const nextPageInFlight = useRef(false);
     const [nextPageError, setNextPageError] = useState(false);
+    const [reloadCount, setReloadCount] = useState(0);
 
     const fetchNextPageData = () => {
         if (nextPageInFlight.current || nextPageError) return;
@@ -67,22 +70,29 @@ const SearchResult = () => {
                 setError(true);
                 setLoading(false);
             });
-    }, [query]);
+    }, [query, reloadCount]);
 
     return (
         <div className="searchResultsPage">
-            {loading && <Spinner initial={true} />}
-            {!loading && error && <ErrorMessage />}
+            {loading && (<ContentWrapper><div className="content skeletonGrid" aria-hidden="true">
+                        {Array.from({ length: 10 }).map((_, i) => (
+                            <div key={i} className="movieCard">
+                                <div className="posterBlock skeleton"></div>
+                                <div className="textBlock">
+                                    <span className="title skeleton">&nbsp;</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div></ContentWrapper>)}
+            {!loading && error && (
+                <ErrorMessage onRetry={() => setReloadCount((c) => c + 1)} />
+            )}
             {!loading && !error && (
                 <ContentWrapper>
                     {data?.results?.some((i) => i.media_type !== "person") ? (
                         <>
                             <div className="pageTitle">
-                                {`Search ${
-                                    data?.total_results > 1
-                                        ? "results"
-                                        : "result"
-                                } of `}
+                                Search results for{" "}
                                 <span className="query">&apos;{query}&apos;</span>
                             </div>
                             <InfiniteScroll
@@ -106,7 +116,8 @@ const SearchResult = () => {
                         </>
                     ) : (
                         <span className="resultNotFound">
-                            Sorry, Results not found!
+                            No results for &apos;{query}&apos;. Try a
+                            different title.
                         </span>
                     )}
                 </ContentWrapper>

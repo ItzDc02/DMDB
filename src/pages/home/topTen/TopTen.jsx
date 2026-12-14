@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
@@ -9,16 +9,18 @@ import Img from "../../../components/lazyLoadImage/Img";
 import PosterFallback from "../../../assets/no-poster.png";
 import WatchlistButton from "../../../components/watchlistButton/WatchlistButton";
 import ErrorMessage from "../../../components/errorMessage/ErrorMessage";
+import RowArrows from "../../../components/rowArrows/RowArrows";
 
 import useFetch from "../../../hooks/useFetch";
 
 // Netflix-style Top 10: a giant rank numeral beside each poster.
 const TopTen = () => {
     const [endpoint, setEndpoint] = useState("day");
+    const rowRef = useRef(null);
     const { url } = useSelector((state) => state.home);
     const navigate = useNavigate();
 
-    const { data, loading, error } = useFetch(`/trending/movie/${endpoint}`);
+    const { data, loading, error, refetch } = useFetch(`/trending/movie/${endpoint}`);
 
     const onTabChange = (tab) => {
         setEndpoint(tab === "Day" ? "day" : "week");
@@ -42,9 +44,11 @@ const TopTen = () => {
                         ))}
                     </div>
                 ) : error ? (
-                    <ErrorMessage />
+                    <ErrorMessage onRetry={refetch} />
                 ) : (
-                    <div className="topTenItems">
+                    <div className="topTenRowWrap">
+                        <RowArrows targetRef={rowRef} />
+                        <div className="topTenItems" ref={rowRef}>
                         {items.map((item, index) => {
                             const posterUrl = item.poster_path
                                 ? url.poster + item.poster_path
@@ -96,6 +100,7 @@ const TopTen = () => {
                                 </div>
                             );
                         })}
+                        </div>
                     </div>
                 )}
             </ContentWrapper>

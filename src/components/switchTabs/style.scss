@@ -1,5 +1,5 @@
 .switchingTabs {
-    height: 38px;
+    height: 44px;
     background-color: var(--black3);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -8,7 +8,7 @@
     .tabItems {
         display: flex;
         align-items: center;
-        height: 30px;
+        height: 36px;
         position: relative;
         .tabItem {
             height: 100%;
@@ -31,7 +31,7 @@
             }
         }
         .movingBg {
-            height: 30px;
+            height: 36px;
             width: 100px;
             border-radius: var(--radius);
             background: var(--red);

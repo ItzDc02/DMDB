@@ -145,6 +145,9 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
+            &.pillHidden {
+                visibility: hidden;
+            }
             &:active {
                 border-color: var(--red);
                 background: rgba(229, 9, 20, 0.15);
