@@ -70,7 +70,7 @@
     "flatted": "3.4.2",
     "form-data@3": "3.0.5",
     "form-data@4": "4.0.6",
-    "http-proxy-middleware": "2.0.10",
+    "http-proxy-middleware": "2.0.11",
     "immutable": "4.3.9",
     "js-yaml@3": "3.15.2",
     "js-yaml@4": "4.3.2",
@@ -93,11 +93,13 @@
     "webpack": "5.104.1",
     "webpack-dev-server": "5.2.6",
     "websocket-driver": "0.7.5",
-    "ws@7": "7.5.11",
+    "ws@7": "7.5.14",
     "ws@8": "8.21.0",
     "yaml@1": "1.10.3",
     "yaml@2": "2.8.3",
     "compression": "1.8.2",
-    "resolve-url-loader": "5.0.0"
+    "resolve-url-loader": "5.0.0",
+    "terser": "5.51.3",
+    "cross-spawn@7": "7.1.2"
   }
 }
