@@ -162,6 +162,19 @@
                     font-weight: 700;
                     color: #fff;
                 }
+                /* Clearly unavailable, not just dimmed red — same
+                   treatment as the hero trailer button. The label
+                   stays "Watch Trailer" so the width never shifts. */
+                &:disabled {
+                    background: var(--black3);
+                    cursor: not-allowed;
+                    svg {
+                        opacity: 0.45;
+                    }
+                    .text {
+                        color: rgba(255, 255, 255, 0.55);
+                    }
+                }
                 .triangle {
                     stroke: white;
                     stroke-dasharray: 240;
@@ -177,7 +190,7 @@
                 /* No hover lift on touch: a tap used to leave the
                    button stuck lifted. */
                 @media (hover: hover) {
-                    &:hover {
+                    &:hover:not(:disabled) {
                         background: #f6121d;
                         transform: translateY(-1px);
                         .triangle {

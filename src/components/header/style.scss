@@ -11,7 +11,12 @@
     transform: translateY(0);
     width: 100%;
     height: 64px;
-    z-index: 2;
+    /* Above card bookmark badges (z 2), row arrows (3), back-to-top
+       (5) and the Explore filter menus (20/30) so the header search
+       suggestions dropdown is never painted over by page content —
+       at z 2 it tied with the badges and lost on DOM order. Still
+       below the video popup modal (50). */
+    z-index: 40;
     display: flex;
     align-items: center;
     transition: transform ease 0.4s, background-color ease 0.4s;

@@ -191,15 +191,20 @@
                     font-weight: 700;
                     cursor: pointer;
                     transition: background ease 0.25s, transform ease 0.25s;
+                    /* Clearly unavailable, not just dimmed red: greyed
+                       out with a not-allowed cursor. The label stays
+                       "Watch Trailer" so the button doesn't change
+                       width when the trailer key arrives. */
                     &:disabled {
-                        opacity: 0.55;
-                        cursor: default;
+                        background: var(--black3);
+                        color: rgba(255, 255, 255, 0.55);
+                        cursor: not-allowed;
                     }
                     svg {
                         font-size: 22px;
                     }
                     @media (hover: hover) {
-                        &:hover {
+                        &:hover:not(:disabled) {
                             background: #f6121d;
                             transform: translateY(-1px);
                         }

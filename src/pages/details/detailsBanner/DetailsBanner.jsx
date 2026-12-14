@@ -151,21 +151,29 @@ const DetailsBanner = ({ video, crew, onLoadError }) => {
                                         </div>
                                         <Genres data={_genres} />
                                         <div className="actions">
-                                            {video?.key && (
-                                                <button
-                                                    type="button"
-                                                    className="playbtn"
-                                                    onClick={() => {
-                                                        setShow(true);
-                                                        setVideoId(video.key);
-                                                    }}
-                                                >
-                                                    <PlayIcon />
-                                                    <span className="text">
-                                                        Watch Trailer
-                                                    </span>
-                                                </button>
-                                            )}
+                                            {/* Always rendered so the actions
+                                                row doesn't shift; disabled
+                                                (greyed, see style.scss) when
+                                                there is no trailer. */}
+                                            <button
+                                                type="button"
+                                                className="playbtn"
+                                                disabled={!video?.key}
+                                                title={
+                                                    video?.key
+                                                        ? undefined
+                                                        : "Trailer unavailable"
+                                                }
+                                                onClick={() => {
+                                                    setShow(true);
+                                                    setVideoId(video.key);
+                                                }}
+                                            >
+                                                <PlayIcon />
+                                                <span className="text">
+                                                    Watch Trailer
+                                                </span>
+                                            </button>
                                             <WatchlistButton
                                                 withLabel
                                                 item={{
