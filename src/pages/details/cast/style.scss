@@ -5,6 +5,7 @@
     .sectionHeading {
         @include section-title;
     }
+    .castRowWrap { position: relative; }
     .listItems {
         display: flex;
         align-items: flex-start;
@@ -18,6 +19,10 @@
             padding: 0;
         }
         .listItem {
+            width: 125px;
+            @include md {
+                width: 175px;
+            }
             text-align: center;
             color: white;
             flex-shrink: 0;
@@ -43,10 +48,14 @@
                     display: block;
                 }
             }
-            &:hover .profileImg {
-                border-color: var(--red);
+            @media (hover: hover) {
+                &:hover .profileImg {
+                    border-color: var(--red);
+                }
             }
             .name {
+                @include ellipsis(2);
+                overflow-wrap: break-word;
                 font-size: 14px;
                 line-height: 20px;
                 font-weight: 700;
@@ -56,6 +65,8 @@
                 }
             }
             .character {
+                @include ellipsis(2);
+                overflow-wrap: break-word;
                 font-size: 14px;
                 line-height: 20px;
                 color: var(--text-dim);

@@ -28,16 +28,12 @@
             gap: 30px;
         }
         .menuItem {
-            transition: color ease 0.3s;
-            cursor: pointer;
+            padding: 8px 4px;
             font-size: 12px;
             font-weight: 600;
             color: var(--text-dim);
             @include md {
                 font-size: 15px;
-            }
-            &:hover {
-                color: #fff;
             }
         }
     }
@@ -67,13 +63,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: all ease 0.3s;
-            &:hover {
-                background: var(--red);
-                border-color: var(--red);
-                color: white;
-            }
+
         }
     }
 }

@@ -1,6 +1,5 @@
 import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 
 import "./style.scss";
 import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
@@ -21,7 +20,6 @@ const CHIP_GENRES = [
 
 const GenreChips = () => {
     const navigate = useNavigate();
-    const { genres } = useSelector((state) => state.home);
 
     // A swipe across the row must scroll it, never navigate: track the
     // pointer and ignore the click if the finger moved more than 10px
@@ -50,7 +48,6 @@ const GenreChips = () => {
                 <span className="genreChipsLabel">Browse by genre</span>
                 <div className="chips">
                     {CHIP_GENRES.map((g) => {
-                        if (!genres[g.id]?.name) return null;
                         return (
                             <button
                                 key={g.id}

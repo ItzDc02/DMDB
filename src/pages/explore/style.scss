@@ -28,6 +28,8 @@
         }
     }
     .filters {
+        position: relative;
+        z-index: 20;
         display: flex;
         gap: 10px;
         flex-direction: column;
@@ -86,6 +88,7 @@
                 }
             }
             .react-select__menu {
+                z-index: 30;
                 top: 46px;
                 margin: 0;
                 padding: 6px;
@@ -93,6 +96,10 @@
                 border: 1px solid var(--border);
                 border-radius: var(--radius);
                 box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+                .react-select__menu-list {
+                    max-height: 300px;
+                    overflow-y: auto;
+                }
                 .react-select__option {
                     color: white;
                     border-radius: var(--radius);
@@ -121,4 +128,22 @@
             }
         }
     }
+}
+
+.skeletonGrid .movieCard .textBlock .title {
+    display: block;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.explorePage .genresRetry {
+    background: var(--red);
+    color: #fff;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0 18px;
+    min-height: 46px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
 }

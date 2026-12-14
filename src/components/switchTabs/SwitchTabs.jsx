@@ -7,26 +7,28 @@ const SwitchTabs = ({ data, onTabChange }) => {
     const [left, setLeft] = useState(0);
 
     const activeTab = (tab, index) => {
+        if (index === selectedTab) return;
         setLeft(index * 100);
-        setTimeout(() => {
-            setSelectedTab(index);
-        }, 300);
+        setSelectedTab(index);
         onTabChange(tab, index);
     };
 
     return (
         <div className="switchingTabs">
-            <div className="tabItems">
+            <div className="tabItems" role="tablist">
                 {data.map((tab, index) => (
-                    <span
-                        key={index}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={selectedTab === index}
+                        key={tab}
                         className={`tabItem ${
                             selectedTab === index ? "active" : ""
                         }`}
                         onClick={() => activeTab(tab, index)}
                     >
                         {tab}
-                    </span>
+                    </button>
                 ))}
                 <span className="movingBg" style={{ left }} />
             </div>

@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import dayjs from "dayjs";
+import { yearOf } from "../../../utils/format";
 import { BsStarFill } from "react-icons/bs";
 
 import "./style.scss";
 import ContentWrapper from "../../../components/contentWrapper/ContentWrapper";
 import Img from "../../../components/lazyLoadImage/Img";
 import ErrorMessage from "../../../components/errorMessage/ErrorMessage";
+import RowArrows from "../../../components/rowArrows/RowArrows";
 
 import useFetch from "../../../hooks/useFetch";
 
@@ -15,9 +16,10 @@ import useFetch from "../../../hooks/useFetch";
 // overlaid, instead of another portrait-poster row.
 const SpotlightRow = () => {
     const { url } = useSelector((state) => state.home);
+    const rowRef = useRef(null);
     const navigate = useNavigate();
 
-    const { data, loading, error } = useFetch("/movie/now_playing");
+    const { data, loading, error, refetch } = useFetch("/movie/now_playing");
 
     const items =
         data?.results?.filter((item) => item.backdrop_path).slice(0, 10) ||
@@ -36,14 +38,25 @@ const SpotlightRow = () => {
                         ))}
                     </div>
                 ) : error ? (
-                    <ErrorMessage />
+                    <ErrorMessage onRetry={refetch} />
                 ) : (
-                    <div className="spotlightItems">
+                    <div className="spotlightRowWrap">
+                        <RowArrows targetRef={rowRef} />
+                        <div className="spotlightItems" ref={rowRef}>
                         {items.map((item) => (
                             <div
                                 key={item.id}
                                 className="spotlightCard"
+                                role="link"
+                                tabIndex={0}
+                                aria-label={item.title || item.name}
                                 onClick={() => navigate(`/movie/${item.id}`)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate(`/movie/${item.id}`);
+                                    }
+                                }}
                             >
                                 <Img
                                     src={url.backdrop + item.backdrop_path}
@@ -59,17 +72,16 @@ const SpotlightRow = () => {
                                                 {item.vote_average.toFixed(1)}
                                             </span>
                                         )}
-                                        {item.release_date && (
+                                        {yearOf(item.release_date) && (
                                             <span className="year">
-                                                {dayjs(
-                                                    item.release_date
-                                                ).format("YYYY")}
+                                                {yearOf(item.release_date)}
                                             </span>
                                         )}
                                     </span>
                                 </div>
                             </div>
                         ))}
+                        </div>
                     </div>
                 )}
             </ContentWrapper>

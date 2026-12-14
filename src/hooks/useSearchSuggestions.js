@@ -18,7 +18,7 @@ const useSearchSuggestions = (query) => {
         setLoading(true);
         let cancelled = false;
         const timer = setTimeout(() => {
-            fetchDataFromApi(`/search/multi?query=${trimmed}&page=1`)
+            fetchDataFromApi("/search/multi", { query: trimmed, page: 1 })
                 .then((res) => {
                     if (cancelled) return;
                     const matches = (res?.results || [])

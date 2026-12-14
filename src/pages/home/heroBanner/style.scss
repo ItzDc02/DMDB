@@ -14,6 +14,10 @@
         min-height: 100svh;
         padding-bottom: 56px;
     }
+    &.heroCompact {
+        min-height: 72vh;
+        min-height: 72svh;
+    }
     .backdrop-img {
         width: 100%;
         height: 100%;
@@ -47,6 +51,7 @@
                Desktop keeps the top-biased 20% crop, where the box is
                wide and the crop is minor. */
             object-position: center;
+            animation: heroFade 0.6s ease both;
             @include md {
                 object-position: center 20%;
             }
@@ -177,20 +182,38 @@
                     gap: 8px;
                     height: 48px;
                     padding: 0 24px;
-                    background: var(--red);
-                    color: white;
+                    /* Grey is the DEFAULT state: the button only turns
+                       red once a trailer key is confirmed (.isReady).
+                       Relying on :disabled alone left a brief bright-red
+                       placeholder on first load while the trailer check
+                       was still running. The label stays "Watch Trailer"
+                       in every state so the width never shifts. */
+                    background: var(--black3);
+                    color: rgba(255, 255, 255, 0.55);
                     outline: 0;
                     border: 0;
                     border-radius: var(--radius);
                     font-size: 16px;
                     font-weight: 700;
-                    cursor: pointer;
+                    cursor: not-allowed;
                     transition: background ease 0.25s, transform ease 0.25s;
+                    &.isReady {
+                        background: var(--red);
+                        color: white;
+                        cursor: pointer;
+                    }
+                    &:disabled,
+                    &.isUnavailable {
+                        background: var(--black3);
+                        color: rgba(255, 255, 255, 0.55);
+                        cursor: not-allowed;
+                        transition: none;
+                    }
                     svg {
                         font-size: 22px;
                     }
                     @media (hover: hover) {
-                        &:hover {
+                        &.isReady:hover:not(:disabled) {
                             background: #f6121d;
                             transform: translateY(-1px);
                         }
@@ -293,4 +316,9 @@
             }
         }
     }
+}
+
+@keyframes heroFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

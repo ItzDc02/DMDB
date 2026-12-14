@@ -7,9 +7,11 @@
     position: fixed;
     top: 0;
     left: 0;
+    padding: 20px;
+    box-sizing: border-box;
     opacity: 0;
     visibility: hidden;
-    z-index: 9;
+    z-index: 50;
     .opacityLayer {
         position: absolute;
         top: 0;
@@ -22,7 +24,7 @@
     }
     .videoPlayer {
         position: relative;
-        width: 800px;
+        width: min(800px, 100%);
         aspect-ratio: 16 / 9;
         background-color: #000;
         border: 1px solid var(--border);
@@ -32,9 +34,16 @@
         transition: transform 250ms;
         .closeBtn {
             position: absolute;
-            top: -20px;
-            right: 0;
+            top: 10px;
+            right: 10px;
+            z-index: 2;
             color: white;
+            background: rgba(20, 20, 20, 0.75);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 6px 12px;
+            font-family: inherit;
+            font-weight: 700;
             cursor: pointer;
         }
     }

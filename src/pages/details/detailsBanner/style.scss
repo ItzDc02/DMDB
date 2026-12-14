@@ -143,22 +143,52 @@
                 gap: 12px;
             }
             .playbtn {
+                border: 0;
+                font-family: inherit;
                 display: inline-flex;
                 align-items: center;
                 gap: 10px;
-                cursor: pointer;
-                background: var(--red);
+                /* Grey is the DEFAULT state (same as the hero trailer
+                   button): red only once a trailer key is confirmed
+                   (.isReady), so the loading/unavailable placeholder
+                   can never flash bright red. The label stays
+                   "Watch Trailer" so the width never shifts. */
+                cursor: not-allowed;
+                background: var(--black3);
                 border-radius: var(--radius);
                 padding: 10px 22px 10px 12px;
                 transition: background ease 0.25s, transform ease 0.25s;
                 svg {
                     width: 32px;
                     height: 32px;
+                    opacity: 0.45;
                 }
                 .text {
                     font-size: 16px;
                     font-weight: 700;
-                    color: #fff;
+                    color: rgba(255, 255, 255, 0.55);
+                }
+                &.isReady {
+                    background: var(--red);
+                    cursor: pointer;
+                    svg {
+                        opacity: 1;
+                    }
+                    .text {
+                        color: #fff;
+                    }
+                }
+                &:disabled,
+                &.isUnavailable {
+                    background: var(--black3);
+                    cursor: not-allowed;
+                    transition: none;
+                    svg {
+                        opacity: 0.45;
+                    }
+                    .text {
+                        color: rgba(255, 255, 255, 0.55);
+                    }
                 }
                 .triangle {
                     stroke: white;
@@ -175,7 +205,7 @@
                 /* No hover lift on touch: a tap used to leave the
                    button stuck lifted. */
                 @media (hover: hover) {
-                    &:hover {
+                    &.isReady:hover:not(:disabled) {
                         background: #f6121d;
                         transform: translateY(-1px);
                         .triangle {
@@ -210,6 +240,8 @@
             .posterCol {
                 .posterImg {
                     width: 100%;
+                    aspect-ratio: 1 / 1.5;
+                    object-fit: cover;
                     max-width: 200px;
                     display: block;
                     border-radius: var(--radius);

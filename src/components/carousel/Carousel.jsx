@@ -1,11 +1,11 @@
-import React, { useRef } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
     BsFillArrowLeftCircleFill,
     BsFillArrowRightCircleFill,
 } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import dayjs from "dayjs";
+import { yearOf } from "../../utils/format";
 
 import ContentWrapper from "../contentWrapper/ContentWrapper";
 import Img from "../lazyLoadImage/Img";
@@ -16,10 +16,32 @@ import { BsStarFill } from "react-icons/bs";
 
 import "./style.scss";
 
-const Carousel = ({ data, loading, endpoint, title, error }) => {
+const Carousel = ({ data, loading, endpoint, title, error, onRetry }) => {
     const carouselContainer = useRef();
     const { url } = useSelector((state) => state.home);
     const navigate = useNavigate();
+
+    const [canLeft, setCanLeft] = useState(false);
+    const [canRight, setCanRight] = useState(false);
+    const updateArrows = useCallback(() => {
+        const el = carouselContainer.current;
+        if (!el) return;
+        setCanLeft(el.scrollLeft > 4);
+        setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }, []);
+    useEffect(() => {
+        const el = carouselContainer.current;
+        if (!el) return undefined;
+        updateArrows();
+        el.addEventListener("scroll", updateArrows, { passive: true });
+        window.addEventListener("resize", updateArrows);
+        const timer = setTimeout(updateArrows, 500);
+        return () => {
+            el.removeEventListener("scroll", updateArrows);
+            window.removeEventListener("resize", updateArrows);
+            clearTimeout(timer);
+        };
+    }, [data, updateArrows]);
 
     const navigation = (dir) => {
         const container = carouselContainer.current;
@@ -34,6 +56,8 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
             behavior: "smooth",
         });
     };
+
+    if (!loading && !error && !data?.length) return null;
 
     const skItem = () => {
         return (
@@ -51,19 +75,19 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
         <div className="carousel">
             <ContentWrapper>
                 {title && <div className="carouselTitle">{title}</div>}
-                <BsFillArrowLeftCircleFill
-                    className="carouselLeftNav arrow"
-                    aria-label="Scroll left"
-                    onClick={() => navigation("left")}
-                />
-                <BsFillArrowRightCircleFill
-                    className="carouselRighttNav arrow"
-                    aria-label="Scroll right"
-                    onClick={() => navigation("right")}
-                />
+                {canLeft && (
+                    <button type="button" className="carouselLeftNav arrow" aria-label="Scroll left" onClick={() => navigation("left")}>
+                        <BsFillArrowLeftCircleFill />
+                    </button>
+                )}
+                {canRight && (
+                    <button type="button" className="carouselRighttNav arrow" aria-label="Scroll right" onClick={() => navigation("right")}>
+                        <BsFillArrowRightCircleFill />
+                    </button>
+                )}
                 {!loading ? (
                     error ? (
-                        <ErrorMessage />
+                        <ErrorMessage onRetry={onRetry} />
                     ) : (
                         <div
                             className="carouselItems"
@@ -88,8 +112,11 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                             };
                             return (
                                 <div
-                                    key={item.id}
+                                    key={`${item.media_type || endpoint}-${item.id}`}
                                     className="carouselItem"
+                                    role="link"
+                                    tabIndex={0}
+                                    aria-label={item.title || item.name}
                                     onClick={() =>
                                         navigate(
                                             `/${item.media_type || endpoint}/${
@@ -97,6 +124,12 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                                             }`
                                         )
                                     }
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            navigate(`/${item.media_type || endpoint}/${item.id}`);
+                                        }
+                                    }}
                                 >
                                     <div className="posterBlock">
                                         <Img src={posterUrl} />
@@ -124,12 +157,11 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                                                     )}
                                                 </span>
                                             )}
-                                            <span className="year">
-                                                {dayjs(
-                                                    item.release_date ||
-                                                        item.first_air_date
-                                                ).format("YYYY")}
-                                            </span>
+                                            {yearOf(item.release_date || item.first_air_date) && (
+                                                <span className="year">
+                                                    {yearOf(item.release_date || item.first_air_date)}
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
                                 </div>

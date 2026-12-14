@@ -1,5 +1,5 @@
 import React from "react";
-import dayjs from "dayjs";
+import { yearOf } from "../../utils/format";
 import { useSelector } from "react-redux";
 
 import "./style.scss";
@@ -14,16 +14,23 @@ const SearchSuggestions = ({ results, onSelect }) => {
     return (
         <div className="searchSuggestions">
             {results.map((item) => {
-                const year = dayjs(
-                    item.release_date || item.first_air_date
-                ).format("YYYY");
+                const year = yearOf(item.release_date || item.first_air_date);
                 return (
                     <div
                         key={`${item.media_type}-${item.id}`}
                         className="suggestionItem"
+                        role="option"
+                        aria-selected="false"
+                        tabIndex={0}
                         onMouseDown={(e) => {
                             e.preventDefault();
                             onSelect(item);
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onSelect(item);
+                            }
                         }}
                     >
                         <Img

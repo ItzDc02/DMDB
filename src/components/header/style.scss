@@ -2,10 +2,21 @@
 
 .header {
     position: fixed;
+    /* Anchor to the viewport top: without this, the fixed header
+       takes its static position, so the body padding added when
+       search opens (body.dmdb-search-open) pushed the header —
+       and the search bar under it — down over the page heading. */
+    top: 0;
+    left: 0;
     transform: translateY(0);
     width: 100%;
     height: 64px;
-    z-index: 2;
+    /* Above card bookmark badges (z 2), row arrows (3), back-to-top
+       (5) and the Explore filter menus (20/30) so the header search
+       suggestions dropdown is never painted over by page content —
+       at z 2 it tied with the badges and lost on DOM order. Still
+       below the video popup modal (50). */
+    z-index: 40;
     display: flex;
     align-items: center;
     transition: transform ease 0.4s, background-color ease 0.4s;
@@ -28,6 +39,9 @@
     }
     .logo {
         cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
         display: flex;
         align-items: center;
         .logoText {
@@ -62,6 +76,17 @@
             transition: color ease 0.25s;
             &.searchItem {
                 margin-right: 0;
+            }
+            .menuBtn {
+                background: none;
+                border: 0;
+                padding: 0;
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                height: 100%;
             }
             svg {
                 font-size: 19px;
@@ -99,6 +124,13 @@
             color: white;
             flex-shrink: 0;
         }
+        .mobileMenuBtn {
+            background: none;
+            border: 0;
+            padding: 6px;
+            display: flex;
+            cursor: pointer;
+        }
         .mobileSearchPill {
             flex: 1;
             display: flex;
@@ -123,6 +155,9 @@
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
+            }
+            &.pillHidden {
+                visibility: hidden;
             }
             &:active {
                 border-color: var(--red);
@@ -185,6 +220,13 @@
                 margin-left: 12px;
                 cursor: pointer;
                 color: var(--text-dim);
+            }
+            .searchCloseBtn {
+                background: none;
+                border: 0;
+                padding: 6px;
+                display: flex;
+                cursor: pointer;
             }
             input {
                 width: 100%;

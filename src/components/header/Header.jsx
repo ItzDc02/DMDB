@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { SlMenu } from "react-icons/sl";
 import { VscChromeClose } from "react-icons/vsc";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 
 import "./style.scss";
 
@@ -19,20 +19,27 @@ const Header = () => {
   const [mobileMenu, setMobileMenu] = useState(false);
   const mobileMenuRef = useRef(false);
   const [query, setQuery] = useState("");
-  const [showSearch, setShowSearch] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const showSearchRef = useRef(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const searchInputRef = useRef(null);
   const { results: suggestions } = useSearchSuggestions(query);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location]);
+    // New pages start at the top; Back/Forward (POP) keeps the
+    // browser's scroll position instead of jumping to the top.
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+    setMobileMenu(false);
+    setShowSearch(false);
+    setShowSuggestions(false);
+  }, [location, navigationType]);
 
   const controlNavbar = useCallback(() => {
     if (window.scrollY > 200) {
-      if (window.scrollY > lastScrollY.current && !mobileMenuRef.current) {
+      if (window.scrollY > lastScrollY.current && !mobileMenuRef.current && !showSearchRef.current) {
         setShow("hide");
       } else {
         setShow("show");
@@ -55,6 +62,11 @@ const Header = () => {
   useEffect(() => {
     mobileMenuRef.current = mobileMenu;
   }, [mobileMenu]);
+  useEffect(() => {
+    showSearchRef.current = showSearch;
+    document.body.classList.toggle("dmdb-search-open", showSearch);
+    return () => document.body.classList.remove("dmdb-search-open");
+  }, [showSearch]);
 
   const openSearch = useCallback(() => {
     setMobileMenu(false);
@@ -84,8 +96,8 @@ const Header = () => {
   }, [openSearch]);
 
   const searchQueryHandler = (event) => {
-    if (event.key === "Enter" && query.length > 0) {
-      navigate(`/search/${query}`);
+    if (event.key === "Enter" && query.trim().length > 0) {
+      navigate(`/search/${encodeURIComponent(query.trim())}`);
       setShowSuggestions(false);
       setTimeout(() => {
         setShowSearch(false);
@@ -127,50 +139,55 @@ const Header = () => {
   return (
     <header className={`header ${mobileMenu ? "mobileView" : ""} ${show}`}>
       <ContentWrapper>
-        <div className="logo" onClick={() => navigate("/")}>
+        <button type="button" className="logo" onClick={() => navigate("/")} aria-label="DMDB home">
           <span className="logoText">
             DMDB<span className="logoDot">.</span>
           </span>
-        </div>
+        </button>
         <ul className="menuItems">
-          <li
-            className={`menuItem ${isActive("movie") ? "active" : ""}`}
-            onClick={() => navigationHandler("movie")}
-          >
-            Movies
+          <li className={`menuItem ${isActive("movie") ? "active" : ""}`}>
+            <button type="button" className="menuBtn" onClick={() => navigationHandler("movie")}>
+              Movies
+            </button>
           </li>
-          <li
-            className={`menuItem ${isActive("tv") ? "active" : ""}`}
-            onClick={() => navigationHandler("tv")}
-          >
-            TV Shows
+          <li className={`menuItem ${isActive("tv") ? "active" : ""}`}>
+            <button type="button" className="menuBtn" onClick={() => navigationHandler("tv")}>
+              TV Shows
+            </button>
           </li>
-          <li
-            className={`menuItem ${isActive("watchlist") ? "active" : ""}`}
-            onClick={() => navigationHandler("watchlist")}
-          >
-            Watchlist
+          <li className={`menuItem ${isActive("watchlist") ? "active" : ""}`}>
+            <button type="button" className="menuBtn" onClick={() => navigationHandler("watchlist")}>
+              Watchlist
+            </button>
           </li>
           <li className="menuItem searchItem">
-            <HiOutlineSearch onClick={openSearch} />
+            <button type="button" className="menuBtn" onClick={openSearch} aria-label="Search">
+              <HiOutlineSearch />
+            </button>
           </li>
         </ul>
 
         <div className="mobileMenuItems">
           <button
             type="button"
-            className="mobileSearchPill"
+            className={`mobileSearchPill ${
+              location.pathname === "/" && show === "top" ? "pillHidden" : ""
+            }`}
             onClick={openSearch}
             aria-label="Search movies and TV shows"
           >
             <HiOutlineSearch />
             <span>Search movies &amp; TV</span>
           </button>
-          {mobileMenu ? (
-            <VscChromeClose onClick={() => setMobileMenu(false)} />
-          ) : (
-            <SlMenu onClick={openMobileMenu} />
-          )}
+          <button
+            type="button"
+            className="mobileMenuBtn"
+            onClick={() => (mobileMenu ? setMobileMenu(false) : openMobileMenu())}
+            aria-label={mobileMenu ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenu}
+          >
+            {mobileMenu ? <VscChromeClose /> : <SlMenu />}
+          </button>
         </div>
       </ContentWrapper>
       {showSearch && (
@@ -181,6 +198,7 @@ const Header = () => {
                 ref={searchInputRef}
                 type="text"
                 placeholder="Search for movies and TV shows"
+                aria-label="Search for movies and TV shows"
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -190,7 +208,9 @@ const Header = () => {
                 onFocus={() => setShowSuggestions(true)}
                 onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
               />
-              <VscChromeClose onClick={() => setShowSearch(false)} />
+              <button type="button" className="searchCloseBtn" onClick={() => setShowSearch(false)} aria-label="Close search">
+                <VscChromeClose />
+              </button>
               {showSuggestions && suggestions.length > 0 && (
                 <SearchSuggestions
                   results={suggestions}

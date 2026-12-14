@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 import dayjs from "dayjs";
 import { BsStarFill, BsPlayFill } from "react-icons/bs";
 import "./style.scss";
@@ -25,13 +24,18 @@ const HeroBanner = () => {
   const [query, setQuery] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
-  const { url } = useSelector((state) => state.home);
-  const { data, loading, error } = useFetch("/movie/upcoming");
+  const { data, loading, error, refetch } = useFetch("/movie/upcoming");
   const { results: suggestions } = useSearchSuggestions(query);
 
+  const pickedRef = useRef(false);
   useEffect(() => {
+    if (!data?.results?.length || pickedRef.current) return;
+    pickedRef.current = true;
+    const pool = data.results.filter((item) => item.backdrop_path);
     const pick =
-      data?.results?.[Math.floor(Math.random() * 20)] || null;
+      pool[Math.floor(Math.random() * pool.length)] ||
+      data.results[0] ||
+      null;
     setFeatured(pick);
     // Backdrop size: TMDB "original" on every viewport.
     // The hero box is wide on desktop (~1920px) and a full-screen-height
@@ -48,9 +52,7 @@ const HeroBanner = () => {
     // /movie/upcoming responds instead of after a second API round-trip.
     let next = "";
     if (pick?.backdrop_path) {
-      const base = url.backdrop || "https://image.tmdb.org/t/p/w1280";
-      const size = "original";
-      next = base.replace("w1280", size) + pick.backdrop_path;
+      next = "https://image.tmdb.org/t/p/original" + pick.backdrop_path;
     }
     setBackground(next);
     // Pre-warm the photo the moment its URL is known, so the download
@@ -59,7 +61,7 @@ const HeroBanner = () => {
       const pre = new Image();
       pre.src = next;
     }
-  }, [data, url.backdrop]);
+  }, [data]);
 
   // Load the featured title's trailer key so "Watch Trailer" can play it.
   useEffect(() => {
@@ -71,10 +73,13 @@ const HeroBanner = () => {
     fetchDataFromApi(`/movie/${featured.id}/videos`)
       .then((res) => {
         if (cancelled) return;
+        const youtube = (res.results || []).filter(
+          (v) => v.site === "YouTube" && v.key
+        );
         const trailer =
-          res.results?.find(
-            (v) => v.type === "Trailer" && v.site === "YouTube"
-          ) || res.results?.[0];
+          youtube.find((v) => v.type === "Trailer") ||
+          youtube.find((v) => v.type === "Teaser") ||
+          youtube[0];
         setTrailerKey(trailer?.key || null);
       })
       .catch(() => {
@@ -86,9 +91,9 @@ const HeroBanner = () => {
   }, [featured?.id]);
 
   const searchQueryHandler = (event) => {
-    if (event.key === "Enter" && query.length > 0) {
+    if (event.key === "Enter" && query.trim().length > 0) {
       setShowSuggestions(false);
-      navigate(`/search/${query}`);
+      navigate(`/search/${encodeURIComponent(query.trim())}`);
     }
     if (event.key === "Escape") {
       setShowSuggestions(false);
@@ -96,9 +101,9 @@ const HeroBanner = () => {
   };
 
   const runSearch = () => {
-    if (query.length > 0) {
+    if (query.trim().length > 0) {
       setShowSuggestions(false);
-      navigate(`/search/${query}`);
+      navigate(`/search/${encodeURIComponent(query.trim())}`);
     }
   };
 
@@ -108,7 +113,7 @@ const HeroBanner = () => {
   };
 
   return (
-    <div className="heroBanner">
+    <div className={`heroBanner ${!featured && !loading ? "heroCompact" : ""}`}>
       {/* The backdrop container always renders (over the #262626
           fallback colour), so the hero never reads as a black screen
           while the data loads. The photo itself is a plain eager
@@ -152,22 +157,31 @@ const HeroBanner = () => {
                 <Genres data={featured.genre_ids?.slice(0, 3)} />
               </div>
               {featured.overview && (
-                <p className="overview">{featured.overview}</p>
+                <p className="overview">
+                  {featured.overview.length > 220
+                    ? `${featured.overview
+                        .slice(0, 220)
+                        .replace(/\s+\S*$/, "")}…`
+                    : featured.overview}
+                </p>
               )}
               <div className="actions">
-                {trailerKey && (
-                  <button
-                    type="button"
-                    className="trailerBtn"
-                    onClick={() => {
-                      setVideoId(trailerKey);
-                      setShowTrailer(true);
-                    }}
-                  >
-                    <BsPlayFill />
-                    Watch Trailer
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`trailerBtn ${
+                    trailerKey ? "isReady" : "isUnavailable"
+                  }`}
+                  disabled={!trailerKey}
+                  aria-disabled={!trailerKey}
+                  title={trailerKey ? undefined : "Trailer unavailable"}
+                  onClick={() => {
+                    setVideoId(trailerKey);
+                    setShowTrailer(true);
+                  }}
+                >
+                  <BsPlayFill />
+                  Watch Trailer
+                </button>
                 <button
                   type="button"
                   className="detailsBtn"
@@ -195,7 +209,7 @@ const HeroBanner = () => {
             <>
               <span className="title">Welcome</span>
               <span className="subTitle">
-                What Are We Watching Today?! Lets Explore!!
+                What Are We Watching Today?! Let's Explore!!
               </span>
             </>
           )}
@@ -203,6 +217,7 @@ const HeroBanner = () => {
             <input
               type="text"
               placeholder="Search movies & TV shows"
+              aria-label="Search movies and TV shows"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -214,7 +229,7 @@ const HeroBanner = () => {
                 setTimeout(() => setShowSuggestions(false), 150)
               }
             />
-            <button onClick={runSearch}>Search</button>
+            <button type="button" onClick={runSearch}>Search</button>
             {showSuggestions && suggestions.length > 0 && (
               <SearchSuggestions
                 results={suggestions}
@@ -222,7 +237,7 @@ const HeroBanner = () => {
               />
             )}
           </div>
-          {!loading && error && <ErrorMessage />}
+          {!loading && error && <ErrorMessage onRetry={refetch} />}
         </div>
       </ContentWrapper>
       <VideoPopup

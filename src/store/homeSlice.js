@@ -3,7 +3,11 @@ import { createSlice } from "@reduxjs/toolkit";
 export const homeSlice = createSlice({
     name: "home",
     initialState: {
-        url: {},
+        url: {
+            backdrop: "https://image.tmdb.org/t/p/w1280",
+            poster: "https://image.tmdb.org/t/p/w342",
+            profile: "https://image.tmdb.org/t/p/w185",
+        },
         genres: {},
     },
     reducers: {

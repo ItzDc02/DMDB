@@ -4,9 +4,11 @@ import { useNavigate } from "react-router-dom";
 import "./style.scss";
 
 import ContentWrapper from "../../components/contentWrapper/ContentWrapper";
+import useDocumentTitle from "../../utils/useDocumentTitle";
 
 const PageNotFound = () => {
     const navigate = useNavigate();
+    useDocumentTitle("Page not found");
 
     return (
         <div className="pageNotFound">

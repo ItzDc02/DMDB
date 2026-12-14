@@ -18,6 +18,7 @@
         }
         .query {
             color: var(--gold);
+            overflow-wrap: anywhere;
         }
     }
     .content {
@@ -35,4 +36,10 @@
             }
         }
     }
+}
+
+.skeletonGrid .movieCard .textBlock .title {
+    display: block;
+    height: 18px;
+    border-radius: 4px;
 }

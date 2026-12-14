@@ -14,3 +14,16 @@
     border-left: 3px solid var(--red);
     border-radius: var(--radius);
 }
+
+.errorMessage .retryBtn {
+    margin-top: 16px;
+    background: var(--red);
+    color: #fff;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 10px 28px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
