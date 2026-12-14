@@ -21,19 +21,33 @@ const VideosSection = ({ data, loading }) => {
         );
     };
 
+    const youtubeVideos = (data?.results || []).filter(
+        (v) => v.site === "YouTube" && v.key
+    );
+    if (!loading && youtubeVideos.length === 0) return null;
     return (
         <div className="videosSection">
             <ContentWrapper>
                 <div className="sectionHeading">Official Videos</div>
                 {!loading ? (
                     <div className="videos">
-                        {data?.results?.map((video) => (
+                        {youtubeVideos.map((video) => (
                             <div
                                 key={video.id}
                                 className="videoItem"
+                                role="button"
+                                tabIndex={0}
+                                aria-label={`Play ${video.name}`}
                                 onClick={() => {
                                     setVideoId(video.key);
                                     setShow(true);
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        setVideoId(video.key);
+                                        setShow(true);
+                                    }
                                 }}
                             >
                                 <div className="videoThumbnail">

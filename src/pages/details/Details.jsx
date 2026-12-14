@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Navigate } from "react-router-dom";
 import "./style.scss";
 
 import useFetch from "../../hooks/useFetch";
@@ -11,14 +11,28 @@ import Recommendation from "./carousels/Recommendation";
 
 const Details = () => {
     const { mediaType, id } = useParams();
-    const { data, loading } = useFetch(`/${mediaType}/${id}/videos`);
-    const { data: credits, loading: creditsLoading } = useFetch(
-        `/${mediaType}/${id}/credits`
+    const valid =
+        (mediaType === "movie" || mediaType === "tv") && /^\d+$/.test(id || "");
+    const { data, loading } = useFetch(
+        valid ? `/${mediaType}/${id}/videos` : null
     );
+    const { data: credits, loading: creditsLoading } = useFetch(
+        valid ? `/${mediaType}/${id}/credits` : null
+    );
+
+    if (!valid) return <Navigate to="/404" replace />;
+
+    const youtube = (data?.results || []).filter(
+        (v) => v.site === "YouTube" && v.key
+    );
+    const trailer =
+        youtube.find((v) => v.type === "Trailer") ||
+        youtube.find((v) => v.type === "Teaser") ||
+        youtube[0];
 
     return (
         <div>
-            <DetailsBanner video={data?.results?.[0]} crew={credits?.crew} />
+            <DetailsBanner video={trailer} crew={credits?.crew} />
             <Cast data={credits?.cast} loading={creditsLoading} />
             <VideosSection data={data} loading={loading} />
             <Similar mediaType={mediaType} id={id} />

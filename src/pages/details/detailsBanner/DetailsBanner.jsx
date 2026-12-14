@@ -27,9 +27,19 @@ const DetailsBanner = ({ video, crew }) => {
 
     const _genres = data?.genres?.map((g) => g.id);
 
-    const director = crew?.filter((f) => f.job === "Director");
-    const writer = crew?.filter(
-        (f) => f.job === "Screenplay" || f.job === "Story" || f.job === "Writer"
+    const uniqueNames = (people) => [
+        ...new Set((people || []).map((person) => person.name)),
+    ];
+    const director = uniqueNames(
+        crew?.filter((f) => f.job === "Director")
+    );
+    const writer = uniqueNames(
+        crew?.filter(
+            (f) =>
+                f.job === "Screenplay" ||
+                f.job === "Story" ||
+                f.job === "Writer"
+        )
     );
 
     const toHoursAndMinutes = (totalMinutes) => {
@@ -39,6 +49,11 @@ const DetailsBanner = ({ video, crew }) => {
     };
 
     const releaseDate = data?.release_date || data?.first_air_date;
+    const runtime =
+        data?.runtime ||
+        (Array.isArray(data?.episode_run_time)
+            ? data.episode_run_time[0]
+            : null);
 
     return (
         <div className="detailsBanner">
@@ -55,11 +70,20 @@ const DetailsBanner = ({ video, crew }) => {
                                 title / rating / actions sit on top of it. */}
                             <div className="backdropHero">
                                 <div className="backdrop-img">
-                                    <Img
-                                        src={
-                                            url.backdrop + data.backdrop_path
-                                        }
-                                    />
+                                    {data.backdrop_path ? (
+                                        <Img
+                                            src={
+                                                url.backdrop +
+                                                data.backdrop_path
+                                            }
+                                        />
+                                    ) : data.poster_path ? (
+                                        <Img
+                                            src={
+                                                url.poster + data.poster_path
+                                            }
+                                        />
+                                    ) : null}
                                 </div>
                                 <div className="opacity-layer"></div>
                                 <ContentWrapper>
@@ -101,11 +125,9 @@ const DetailsBanner = ({ video, crew }) => {
                                                     )}
                                                 </span>
                                             )}
-                                            {data.runtime > 0 && (
+                                            {runtime > 0 && (
                                                 <span className="metaItem">
-                                                    {toHoursAndMinutes(
-                                                        data.runtime
-                                                    )}
+                                                    {toHoursAndMinutes(runtime)}
                                                 </span>
                                             )}
                                             {data.status && (
@@ -116,18 +138,21 @@ const DetailsBanner = ({ video, crew }) => {
                                         </div>
                                         <Genres data={_genres} />
                                         <div className="actions">
-                                            <div
-                                                className="playbtn"
-                                                onClick={() => {
-                                                    setShow(true);
-                                                    setVideoId(video?.key);
-                                                }}
-                                            >
-                                                <PlayIcon />
-                                                <span className="text">
-                                                    Watch Trailer
-                                                </span>
-                                            </div>
+                                            {video?.key && (
+                                                <button
+                                                    type="button"
+                                                    className="playbtn"
+                                                    onClick={() => {
+                                                        setShow(true);
+                                                        setVideoId(video.key);
+                                                    }}
+                                                >
+                                                    <PlayIcon />
+                                                    <span className="text">
+                                                        Watch Trailer
+                                                    </span>
+                                                </button>
+                                            )}
                                             <WatchlistButton
                                                 withLabel
                                                 item={{
@@ -173,14 +198,16 @@ const DetailsBanner = ({ video, crew }) => {
                                             )}
                                         </div>
                                         <div className="infoCol">
-                                            <div className="overview">
-                                                <div className="heading">
-                                                    Overview
+                                            {data.overview && (
+                                                <div className="overview">
+                                                    <div className="heading">
+                                                        Overview
+                                                    </div>
+                                                    <div className="description">
+                                                        {data.overview}
+                                                    </div>
                                                 </div>
-                                                <div className="description">
-                                                    {data.overview}
-                                                </div>
-                                            </div>
+                                            )}
                                             <div className="facts">
                                                 {releaseDate && (
                                                     <div className="factRow">
@@ -196,14 +223,14 @@ const DetailsBanner = ({ video, crew }) => {
                                                         </span>
                                                     </div>
                                                 )}
-                                                {data.runtime > 0 && (
+                                                {runtime > 0 && (
                                                     <div className="factRow">
                                                         <span className="label">
                                                             Runtime
                                                         </span>
                                                         <span className="value">
                                                             {toHoursAndMinutes(
-                                                                data.runtime
+                                                                runtime
                                                             )}
                                                         </span>
                                                     </div>
@@ -224,12 +251,9 @@ const DetailsBanner = ({ video, crew }) => {
                                                             Director
                                                         </span>
                                                         <span className="value">
-                                                            {director
-                                                                ?.map(
-                                                                    (d) =>
-                                                                        d.name
-                                                                )
-                                                                .join(", ")}
+                                                            {director.join(
+                                                                ", "
+                                                            )}
                                                         </span>
                                                     </div>
                                                 )}
@@ -239,12 +263,9 @@ const DetailsBanner = ({ video, crew }) => {
                                                             Writer
                                                         </span>
                                                         <span className="value">
-                                                            {writer
-                                                                ?.map(
-                                                                    (d) =>
-                                                                        d.name
-                                                                )
-                                                                .join(", ")}
+                                                            {writer.join(
+                                                                ", "
+                                                            )}
                                                         </span>
                                                     </div>
                                                 )}

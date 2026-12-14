@@ -17,14 +17,29 @@ export const normalizeWatchlistItem = (item) => ({
 
 export const loadWatchlist = () => {
     try {
-        return JSON.parse(localStorage.getItem(WATCHLIST_KEY)) || [];
+        const parsed = JSON.parse(localStorage.getItem(WATCHLIST_KEY));
+        if (!Array.isArray(parsed)) return [];
+        // Drop corrupt/foreign entries and duplicates so a bad stored
+        // value can never crash rendering or double-list a title.
+        const seen = new Set();
+        return parsed.filter((item) => {
+            if (!item || item.id == null || !item.media_type) return false;
+            const key = `${item.media_type}-${item.id}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
     } catch {
         return [];
     }
 };
 
 const saveWatchlist = (list) => {
-    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+    try {
+        localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
+    } catch {
+        // Storage full/blocked: still notify listeners in this tab.
+    }
     window.dispatchEvent(new Event("dmdb-watchlist-changed"));
 };
 

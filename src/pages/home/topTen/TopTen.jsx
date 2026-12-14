@@ -53,9 +53,18 @@ const TopTen = () => {
                                 <div
                                     key={item.id}
                                     className="topTenItem"
+                                    role="link"
+                                    tabIndex={0}
+                                    aria-label={item.title || item.name}
                                     onClick={() =>
                                         navigate(`/movie/${item.id}`)
                                     }
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            navigate(`/movie/${item.id}`);
+                                        }
+                                    }}
                                 >
                                     <span className="rank">{index + 1}</span>
                                     <div className="posterBlock">

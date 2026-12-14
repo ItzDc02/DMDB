@@ -5,7 +5,7 @@ import {
 } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import dayjs from "dayjs";
+import { yearOf } from "../../utils/format";
 
 import ContentWrapper from "../contentWrapper/ContentWrapper";
 import Img from "../lazyLoadImage/Img";
@@ -35,6 +35,8 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
         });
     };
 
+    if (!loading && !error && !data?.length) return null;
+
     const skItem = () => {
         return (
             <div className="skeletonItem">
@@ -51,16 +53,12 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
         <div className="carousel">
             <ContentWrapper>
                 {title && <div className="carouselTitle">{title}</div>}
-                <BsFillArrowLeftCircleFill
-                    className="carouselLeftNav arrow"
-                    aria-label="Scroll left"
-                    onClick={() => navigation("left")}
-                />
-                <BsFillArrowRightCircleFill
-                    className="carouselRighttNav arrow"
-                    aria-label="Scroll right"
-                    onClick={() => navigation("right")}
-                />
+                <button type="button" className="carouselLeftNav arrow" aria-label="Scroll left" onClick={() => navigation("left")}>
+                    <BsFillArrowLeftCircleFill />
+                </button>
+                <button type="button" className="carouselRighttNav arrow" aria-label="Scroll right" onClick={() => navigation("right")}>
+                    <BsFillArrowRightCircleFill />
+                </button>
                 {!loading ? (
                     error ? (
                         <ErrorMessage />
@@ -88,8 +86,11 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                             };
                             return (
                                 <div
-                                    key={item.id}
+                                    key={`${item.media_type || endpoint}-${item.id}`}
                                     className="carouselItem"
+                                    role="link"
+                                    tabIndex={0}
+                                    aria-label={item.title || item.name}
                                     onClick={() =>
                                         navigate(
                                             `/${item.media_type || endpoint}/${
@@ -97,6 +98,12 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                                             }`
                                         )
                                     }
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            navigate(`/${item.media_type || endpoint}/${item.id}`);
+                                        }
+                                    }}
                                 >
                                     <div className="posterBlock">
                                         <Img src={posterUrl} />
@@ -124,12 +131,11 @@ const Carousel = ({ data, loading, endpoint, title, error }) => {
                                                     )}
                                                 </span>
                                             )}
-                                            <span className="year">
-                                                {dayjs(
-                                                    item.release_date ||
-                                                        item.first_air_date
-                                                ).format("YYYY")}
-                                            </span>
+                                            {yearOf(item.release_date || item.first_air_date) && (
+                                                <span className="year">
+                                                    {yearOf(item.release_date || item.first_air_date)}
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
                                 </div>

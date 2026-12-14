@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import InfiniteScroll from "react-infinite-scroll-component";
 
@@ -16,34 +16,54 @@ const SearchResult = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
     const { query } = useParams();
+    const requestRef = useRef(0);
+    const nextPageInFlight = useRef(false);
+    const [nextPageError, setNextPageError] = useState(false);
 
     const fetchNextPageData = () => {
-        fetchDataFromApi(`/search/multi?query=${query}&page=${pageNum}`)
+        if (nextPageInFlight.current || nextPageError) return;
+        nextPageInFlight.current = true;
+        const requestId = requestRef.current;
+        const pageToFetch = pageNum;
+        fetchDataFromApi("/search/multi", { query, page: pageToFetch })
             .then((res) => {
-                if (data?.results) {
-                    setData({
-                        ...data,
-                        results: [...data?.results, ...res.results],
-                    });
-                } else {
-                    setData(res);
-                }
-                setPageNum((prev) => prev + 1);
+                if (requestRef.current !== requestId) return;
+                setData((prev) => {
+                    if (!prev?.results) return res;
+                    const seen = new Set(
+                        prev.results.map((i) => `${i.media_type}-${i.id}`)
+                    );
+                    const fresh = (res.results || []).filter(
+                        (i) => !seen.has(`${i.media_type}-${i.id}`)
+                    );
+                    return { ...prev, results: [...prev.results, ...fresh] };
+                });
+                setPageNum(pageToFetch + 1);
             })
-            .catch(() => {});
+            .catch(() => {
+                if (requestRef.current === requestId) setNextPageError(true);
+            })
+            .finally(() => {
+                nextPageInFlight.current = false;
+            });
     };
 
     useEffect(() => {
+        const requestId = ++requestRef.current;
+        nextPageInFlight.current = false;
+        setNextPageError(false);
         setPageNum(1);
         setLoading(true);
         setError(false);
-        fetchDataFromApi(`/search/multi?query=${query}&page=1`)
+        fetchDataFromApi("/search/multi", { query, page: 1 })
             .then((res) => {
+                if (requestRef.current !== requestId) return;
                 setData(res);
-                setPageNum((prev) => prev + 1);
+                setPageNum(2);
                 setLoading(false);
             })
             .catch(() => {
+                if (requestRef.current !== requestId) return;
                 setError(true);
                 setLoading(false);
             });
@@ -55,7 +75,7 @@ const SearchResult = () => {
             {!loading && error && <ErrorMessage />}
             {!loading && !error && (
                 <ContentWrapper>
-                    {data?.results?.length > 0 ? (
+                    {data?.results?.some((i) => i.media_type !== "person") ? (
                         <>
                             <div className="pageTitle">
                                 {`Search ${
@@ -69,14 +89,14 @@ const SearchResult = () => {
                                 className="content"
                                 dataLength={data?.results?.length || []}
                                 next={fetchNextPageData}
-                                hasMore={pageNum <= data?.total_pages}
+                                hasMore={!nextPageError && pageNum <= (data?.total_pages || 0)}
                                 loader={<Spinner />}
                             >
-                                {data?.results.map((item, index) => {
+                                {data?.results.map((item) => {
                                     if (item.media_type === "person") return null;
                                     return (
                                         <MovieCard
-                                            key={index}
+                                            key={`${item.media_type}-${item.id}`}
                                             data={item}
                                             fromSearch={true}
                                         />

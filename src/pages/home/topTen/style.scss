@@ -106,7 +106,10 @@
         gap: 20px;
         overflow: hidden;
         .skeletonItem {
-            width: 168px;
+            width: 118px;
+            @include md {
+                width: 168px;
+            }
             flex-shrink: 0;
             .posterBlock {
                 width: 100%;

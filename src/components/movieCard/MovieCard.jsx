@@ -1,5 +1,5 @@
 import React from "react";
-import dayjs from "dayjs";
+import { yearOf } from "../../utils/format";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
@@ -28,9 +28,18 @@ const MovieCard = ({ data, mediaType }) => {
     return (
         <div
             className="movieCard"
+            role="link"
+            tabIndex={0}
+            aria-label={data.title || data.name}
             onClick={() =>
                 navigate(`/${data.media_type || mediaType}/${data.id}`)
             }
+            onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    navigate(`/${data.media_type || mediaType}/${data.id}`);
+                }
+            }}
         >
             <div className="posterBlock">
                 <Img className="posterImg" src={posterUrl} />
@@ -50,11 +59,11 @@ const MovieCard = ({ data, mediaType }) => {
                             {data.vote_average.toFixed(1)}
                         </span>
                     )}
-                    <span className="year">
-                        {dayjs(
-                            data.release_date || data.first_air_date
-                        ).format("YYYY")}
-                    </span>
+                    {yearOf(data.release_date || data.first_air_date) && (
+                        <span className="year">
+                            {yearOf(data.release_date || data.first_air_date)}
+                        </span>
+                    )}
                 </span>
             </div>
         </div>

@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import dayjs from "dayjs";
+import { yearOf } from "../../../utils/format";
 import { BsStarFill } from "react-icons/bs";
 
 import "./style.scss";
@@ -43,7 +43,16 @@ const SpotlightRow = () => {
                             <div
                                 key={item.id}
                                 className="spotlightCard"
+                                role="link"
+                                tabIndex={0}
+                                aria-label={item.title || item.name}
                                 onClick={() => navigate(`/movie/${item.id}`)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        navigate(`/movie/${item.id}`);
+                                    }
+                                }}
                             >
                                 <Img
                                     src={url.backdrop + item.backdrop_path}
@@ -59,11 +68,9 @@ const SpotlightRow = () => {
                                                 {item.vote_average.toFixed(1)}
                                             </span>
                                         )}
-                                        {item.release_date && (
+                                        {yearOf(item.release_date) && (
                                             <span className="year">
-                                                {dayjs(
-                                                    item.release_date
-                                                ).format("YYYY")}
+                                                {yearOf(item.release_date)}
                                             </span>
                                         )}
                                     </span>

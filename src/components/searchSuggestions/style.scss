@@ -22,18 +22,12 @@
         &:hover {
             background: rgba(229, 9, 20, 0.14);
         }
-        .lazy-load-image-background,
         .suggestionPoster {
             width: 34px;
             height: 51px;
             flex-shrink: 0;
             border-radius: 6px;
-            overflow: hidden;
-            img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
+            object-fit: cover;
         }
         .suggestionText {
             display: flex;

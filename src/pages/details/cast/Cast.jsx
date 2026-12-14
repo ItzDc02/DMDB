@@ -19,6 +19,7 @@ const Cast = ({ data, loading }) => {
             </div>
         );
     };
+    if (!loading && !data?.length) return null;
     return (
         <div className="castSection">
             <ContentWrapper>
@@ -30,7 +31,7 @@ const Cast = ({ data, loading }) => {
                                 ? url.profile + item.profile_path
                                 : avatar;
                             return (
-                                <div key={item.id} className="listItem">
+                                <div key={item.credit_id || item.id} className="listItem">
                                     <div className="profileImg">
                                         <Img src={imgUrl} />
                                     </div>

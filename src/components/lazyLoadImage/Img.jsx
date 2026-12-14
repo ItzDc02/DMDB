@@ -15,14 +15,19 @@ import React from "react";
 // Native loading="lazy" keeps the same lazy behaviour; sizing is now
 // explicit CSS on the <img> itself (poster-block mixin, backdrop
 // rules). The hero uses its own eager <img> (see HeroBanner).
-const Img = ({ src, className }) => {
+const Img = ({ src, className, alt = "" }) => {
     return (
         <img
             className={className || ""}
-            alt=""
+            alt={alt}
             src={src}
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+                // Never show the browser broken-image icon for a
+                // missing TMDB artwork file.
+                e.currentTarget.style.visibility = "hidden";
+            }}
         />
     );
 };

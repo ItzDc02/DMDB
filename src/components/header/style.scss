@@ -28,6 +28,9 @@
     }
     .logo {
         cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
         display: flex;
         align-items: center;
         .logoText {
@@ -62,6 +65,17 @@
             transition: color ease 0.25s;
             &.searchItem {
                 margin-right: 0;
+            }
+            .menuBtn {
+                background: none;
+                border: 0;
+                padding: 0;
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                height: 100%;
             }
             svg {
                 font-size: 19px;
@@ -98,6 +112,13 @@
             font-size: 19px;
             color: white;
             flex-shrink: 0;
+        }
+        .mobileMenuBtn {
+            background: none;
+            border: 0;
+            padding: 6px;
+            display: flex;
+            cursor: pointer;
         }
         .mobileSearchPill {
             flex: 1;
@@ -185,6 +206,13 @@
                 margin-left: 12px;
                 cursor: pointer;
                 color: var(--text-dim);
+            }
+            .searchCloseBtn {
+                background: none;
+                border: 0;
+                padding: 6px;
+                display: flex;
+                cursor: pointer;
             }
             input {
                 width: 100%;
