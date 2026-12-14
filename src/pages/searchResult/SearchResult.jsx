@@ -85,7 +85,13 @@ const SearchResult = () => {
                         ))}
                     </div></ContentWrapper>)}
             {!loading && error && (
-                <ErrorMessage onRetry={() => setReloadCount((c) => c + 1)} />
+                <ContentWrapper>
+                    <div className="pageTitle">
+                        Search results for{" "}
+                        <span className="query">&apos;{query}&apos;</span>
+                    </div>
+                    <ErrorMessage onRetry={() => setReloadCount((c) => c + 1)} />
+                </ContentWrapper>
             )}
             {!loading && !error && (
                 <ContentWrapper>

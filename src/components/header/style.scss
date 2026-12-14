@@ -2,6 +2,12 @@
 
 .header {
     position: fixed;
+    /* Anchor to the viewport top: without this, the fixed header
+       takes its static position, so the body padding added when
+       search opens (body.dmdb-search-open) pushed the header —
+       and the search bar under it — down over the page heading. */
+    top: 0;
+    left: 0;
     transform: translateY(0);
     width: 100%;
     height: 64px;
