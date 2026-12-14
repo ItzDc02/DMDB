@@ -157,8 +157,13 @@ const DetailsBanner = ({ video, crew, onLoadError }) => {
                                                 there is no trailer. */}
                                             <button
                                                 type="button"
-                                                className="playbtn"
+                                                className={`playbtn ${
+                                                    video?.key
+                                                        ? "isReady"
+                                                        : "isUnavailable"
+                                                }`}
                                                 disabled={!video?.key}
+                                                aria-disabled={!video?.key}
                                                 title={
                                                     video?.key
                                                         ? undefined

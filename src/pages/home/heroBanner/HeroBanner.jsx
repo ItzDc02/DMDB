@@ -168,8 +168,11 @@ const HeroBanner = () => {
               <div className="actions">
                 <button
                   type="button"
-                  className="trailerBtn"
+                  className={`trailerBtn ${
+                    trailerKey ? "isReady" : "isUnavailable"
+                  }`}
                   disabled={!trailerKey}
+                  aria-disabled={!trailerKey}
                   title={trailerKey ? undefined : "Trailer unavailable"}
                   onClick={() => {
                     setVideoId(trailerKey);

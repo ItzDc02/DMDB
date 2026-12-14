@@ -182,29 +182,38 @@
                     gap: 8px;
                     height: 48px;
                     padding: 0 24px;
-                    background: var(--red);
-                    color: white;
+                    /* Grey is the DEFAULT state: the button only turns
+                       red once a trailer key is confirmed (.isReady).
+                       Relying on :disabled alone left a brief bright-red
+                       placeholder on first load while the trailer check
+                       was still running. The label stays "Watch Trailer"
+                       in every state so the width never shifts. */
+                    background: var(--black3);
+                    color: rgba(255, 255, 255, 0.55);
                     outline: 0;
                     border: 0;
                     border-radius: var(--radius);
                     font-size: 16px;
                     font-weight: 700;
-                    cursor: pointer;
+                    cursor: not-allowed;
                     transition: background ease 0.25s, transform ease 0.25s;
-                    /* Clearly unavailable, not just dimmed red: greyed
-                       out with a not-allowed cursor. The label stays
-                       "Watch Trailer" so the button doesn't change
-                       width when the trailer key arrives. */
-                    &:disabled {
+                    &.isReady {
+                        background: var(--red);
+                        color: white;
+                        cursor: pointer;
+                    }
+                    &:disabled,
+                    &.isUnavailable {
                         background: var(--black3);
                         color: rgba(255, 255, 255, 0.55);
                         cursor: not-allowed;
+                        transition: none;
                     }
                     svg {
                         font-size: 22px;
                     }
                     @media (hover: hover) {
-                        &:hover:not(:disabled) {
+                        &.isReady:hover:not(:disabled) {
                             background: #f6121d;
                             transform: translateY(-1px);
                         }
